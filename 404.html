@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Duoreels</title>
 <script>
 // Invite and editor links live in the app: duoreels.app/j/<invite> and duoreels.app/e/<editor>.
-var APP='https://duoreels-team.github.io/duoreels-prototype/app-web/', p=location.pathname.replace(/\/+$/,''), m;
+var APP='/app/', p=location.pathname.replace(/\/+$/,''), m;
 if((m=p.match(/^\/j\/([A-Za-z0-9-]+)$/))) location.replace(APP+'?open=join/'+m[1]);
 else if((m=p.match(/^\/e\/([A-Za-z0-9-]+)$/))) location.replace(APP+'?open=editor/'+m[1]);
 else if((m=p.match(/^\/app\/(.+)$/))) location.replace(APP+'?open='+encodeURIComponent(m[1]));
