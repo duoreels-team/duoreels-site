@@ -22,7 +22,7 @@ var SFX={
 var touched=false; ["pointerdown","keydown"].forEach(function(ev){addEventListener(ev,function(){touched=true},{once:true,capture:true})});
 /* mute pill */
 var pill=document.createElement("button"); pill.className="sfxpill mono"; pill.type="button";
-function lab(){pill.textContent=muted?"♪ Music off":"♪ Music on"; pill.setAttribute("aria-pressed",String(!muted));}
+function lab(){pill.textContent=muted?"Music off":"Music on"; pill.setAttribute("aria-pressed",String(!muted));}
 lab(); pill.addEventListener("click",function(){muted=!muted; try{localStorage.setItem("dr-mute",muted?"1":"0")}catch(e){} lab(); if(!muted){SFX.ding(); music.start();} else music.stop();});
 document.body.appendChild(pill);
 
