@@ -332,8 +332,8 @@ footer a{white-space:nowrap}
 
 /* v9 · portrait tiles, no hero beams, one-line subtitle */
 .hero .beams{display:none}
-.mos .t,.mos .t:nth-child(3n),.mos .t:nth-child(4n){flex:none;height:auto;aspect-ratio:9/16;transform:none;border-radius:18px}
-.mos .t img{height:100%;transform:none}
+.mos .t,.mos .t:nth-child(3n),.mos .t:nth-child(4n){flex:none;height:auto;aspect-ratio:9/16;transform:skewY(-14deg);border-radius:20px}
+.mos .t img{height:130%;transform:skewY(14deg) translateY(-10%)}
 .mos{inset:-30% -10%}
 .hero .in .line{font-size:clamp(22px,2.5vw,38px);line-height:1.15;white-space:nowrap;margin:16px auto 22px;text-wrap:nowrap}
 .hero .in .line .ser{font-size:1.08em}
