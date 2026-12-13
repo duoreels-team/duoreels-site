@@ -22,7 +22,8 @@ var SFX={
 var touched=false; ["pointerdown","keydown"].forEach(function(ev){addEventListener(ev,function(){touched=true},{once:true,capture:true})});
 /* mute pill */
 var pill=document.createElement("button"); pill.className="sfxpill mono"; pill.type="button";
-function lab(){pill.textContent=muted?"Music off":"Music on"; pill.setAttribute("aria-pressed",String(!muted));}
+pill.innerHTML='<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="slash" aria-hidden="true"></span>';
+function lab(){pill.setAttribute("aria-label",muted?"Music off. Turn music on":"Music on. Turn music off"); pill.title=muted?"Music off":"Music on"; pill.setAttribute("aria-pressed",String(!muted)); pill.classList.toggle("off",muted);}
 lab(); pill.addEventListener("click",function(){muted=!muted; try{sessionStorage.setItem("dr-mute",muted?"1":"0")}catch(e){} lab(); if(!muted){SFX.ding(); music.start();} else music.stop();});
 document.body.appendChild(pill);
 

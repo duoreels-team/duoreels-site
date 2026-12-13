@@ -357,3 +357,18 @@ footer a{white-space:nowrap}
 .sfxpill.nudge{color:#fff;border-color:rgba(142,108,255,.8);animation:pillPulse 1.4s ease-in-out infinite}
 .sfxpill.nudge::after{content:" · tap for sound"}
 @keyframes pillPulse{0%,100%{box-shadow:0 0 0 0 rgba(142,108,255,.5)}50%{box-shadow:0 0 0 8px rgba(142,108,255,0)}}
+
+/* music button: a small round equalizer (bars dance while it plays, flat + slash when off) */
+.sfxpill{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(142,108,255,.55);background:rgba(10,8,18,.6)}
+.sfxpill::before{content:none}
+.sfxpill .eq{display:flex;align-items:flex-end;gap:3px;height:16px}
+.sfxpill .eq i{width:3px;height:100%;border-radius:2px;background:linear-gradient(#C9B8FF,#8E6CFF);transform-origin:bottom;animation:eqb .9s ease-in-out infinite}
+.sfxpill .eq i:nth-child(2){animation-delay:-.3s}.sfxpill .eq i:nth-child(3){animation-delay:-.6s}.sfxpill .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eqb{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.sfxpill .slash{position:absolute;width:22px;height:2px;border-radius:1px;background:#B0B0B8;transform:rotate(-45deg);opacity:0;transition:opacity .2s}
+.sfxpill.off{border-color:#2C2C30}
+.sfxpill.off .eq i{animation:none;transform:scaleY(.25);background:#5A5A62}
+.sfxpill.off .slash{opacity:1}
+.sfxpill:hover{transform:scale(1.06)}
+.sfxpill.nudge::after{content:"tap for sound";position:absolute;right:52px;white-space:nowrap;font:500 12px var(--mono);letter-spacing:.06em;color:#fff;background:rgba(10,8,18,.75);padding:6px 10px;border-radius:999px;border:1px solid rgba(142,108,255,.5)}
+@media (prefers-reduced-motion:reduce){.sfxpill .eq i{animation:none;transform:scaleY(.7)}}
