@@ -3,7 +3,7 @@
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* 0. Tiny sound effects (Web Audio, no files). Only after the visitor touches something; can be muted. */
-var AC=null, muted=false; try{muted=localStorage.getItem("dr-mute")==="1"}catch(e){}
+var AC=null, muted=false; try{muted=sessionStorage.getItem("dr-mute")==="1"}catch(e){}
 function ac(){ if(muted)return null; if(!AC){var C=window.AudioContext||window.webkitAudioContext; if(!C)return null; AC=new C();} if(AC.state==="suspended")AC.resume(); return AC; }
 function tone(f1,f2,dur,type,vol,delay){
   var c=ac(); if(!c)return; var t=c.currentTime+(delay||0), o=c.createOscillator(), g=c.createGain();
@@ -23,7 +23,7 @@ var touched=false; ["pointerdown","keydown"].forEach(function(ev){addEventListen
 /* mute pill */
 var pill=document.createElement("button"); pill.className="sfxpill mono"; pill.type="button";
 function lab(){pill.textContent=muted?"Music off":"Music on"; pill.setAttribute("aria-pressed",String(!muted));}
-lab(); pill.addEventListener("click",function(){muted=!muted; try{localStorage.setItem("dr-mute",muted?"1":"0")}catch(e){} lab(); if(!muted){SFX.ding(); music.start();} else music.stop();});
+lab(); pill.addEventListener("click",function(){muted=!muted; try{sessionStorage.setItem("dr-mute",muted?"1":"0")}catch(e){} lab(); if(!muted){SFX.ding(); music.start();} else music.stop();});
 document.body.appendChild(pill);
 
 /* 0b. Background music: an original, upbeat late-80s hip-hop / house groove (our own, no samples),
