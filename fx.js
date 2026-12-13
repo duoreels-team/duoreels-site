@@ -22,9 +22,55 @@ var SFX={
 var touched=false; ["pointerdown","keydown"].forEach(function(ev){addEventListener(ev,function(){touched=true},{once:true,capture:true})});
 /* mute pill */
 var pill=document.createElement("button"); pill.className="sfxpill mono"; pill.type="button";
-function lab(){pill.textContent=muted?"Sound off":"Sound on"; pill.setAttribute("aria-pressed",String(!muted));}
-lab(); pill.addEventListener("click",function(){muted=!muted; try{localStorage.setItem("dr-mute",muted?"1":"0")}catch(e){} lab(); if(!muted)SFX.ding();});
+function lab(){pill.textContent=muted?"♪ Music off":"♪ Music on"; pill.setAttribute("aria-pressed",String(!muted));}
+lab(); pill.addEventListener("click",function(){muted=!muted; try{localStorage.setItem("dr-mute",muted?"1":"0")}catch(e){} lab(); if(!muted){SFX.ding(); music.start();} else music.stop();});
 document.body.appendChild(pill);
+
+/* 0b. Background music: a soft, wordless loop made live with Web Audio (no file to load).
+   Warm electric-piano chords, a round bass and a light brushed beat, ~84 BPM, kept quiet.
+   Browsers only allow sound after a touch, so it fades in on the visitor's first tap or key. */
+var music=(function(){
+  var on=false, bus=null, timer=null, step=0, next=0;
+  var BPM=84, S=60/BPM/2; // eighth notes
+  // Cmaj9 - Am9 - Fmaj9 - G6/9 (two bars each), voiced low and close
+  var CH=[[48,55,59,62,64],[45,52,55,59,60],[41,48,52,55,57],[43,50,52,57,59]];
+  function hz(m){return 440*Math.pow(2,(m-69)/12)}
+  function env(c,g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+d);}
+  function keys(c,m,t,dur,v){
+    var o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+    o.type="sine";o2.type="triangle";o.frequency.value=hz(m);o2.frequency.value=hz(m)*2.001;
+    f.type="lowpass";f.frequency.value=1400;
+    var g2=c.createGain();g2.gain.value=0.18;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);g.connect(bus);
+    env(c,g,t,0.02,v,dur);o.start(t);o2.start(t);o.stop(t+dur+0.05);o2.stop(t+dur+0.05);
+  }
+  function bass(c,m,t,dur){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=hz(m-12);o.connect(g);g.connect(bus);env(c,g,t,0.01,0.5,dur);o.start(t);o.stop(t+dur+0.05);}
+  function kick(c,t){var o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+0.18);o.connect(g);g.connect(bus);env(c,g,t,0.004,0.55,0.25);o.start(t);o.stop(t+0.3);}
+  var noise=null;
+  function hat(c,t,v){if(!noise){noise=c.createBuffer(1,c.sampleRate*0.2,c.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+    var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type="highpass";f.frequency.value=7000;s.connect(f);f.connect(g);g.connect(bus);env(c,g,t,0.002,v,0.06);s.start(t);s.stop(t+0.1);}
+  function snare(c,t){if(!noise)hat(c,t,0.0001);var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type="bandpass";f.frequency.value=1800;s.connect(f);f.connect(g);g.connect(bus);env(c,g,t,0.003,0.18,0.18);s.start(t);s.stop(t+0.2);}
+  function sched(){
+    var c=AC; if(!c||!on)return;
+    while(next<c.currentTime+0.4){
+      var bar=Math.floor(step/8), ch=CH[Math.floor(bar/2)%4], pos=step%8, t=next;
+      if(pos===0&&bar%2===0) ch.forEach(function(m,i){keys(c,m,t+i*0.012,S*14,0.05)});
+      if(pos===3&&bar%2===1) ch.slice(2).forEach(function(m,i){keys(c,m+12,t+i*0.03,S*3,0.025)});
+      if(pos===0||pos===5) bass(c,ch[0],t,S*2.5);
+      if(pos===0||pos===5) kick(c,t);
+      if(pos===4) snare(c,t);
+      hat(c,t+(pos%2?S*0.12:0),pos%2?0.03:0.05); // a little swing
+      step++; next+=S;
+    }
+  }
+  return {
+    start:function(){var c=ac(); if(!c||on)return; on=true;
+      bus=c.createGain(); var lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5200; bus.connect(lp); lp.connect(c.destination);
+      bus.gain.setValueAtTime(0.0001,c.currentTime); bus.gain.exponentialRampToValueAtTime(0.32,c.currentTime+3);
+      step=0; next=c.currentTime+0.1; timer=setInterval(sched,100); sched();},
+    stop:function(){ if(!on)return; on=false; clearInterval(timer); if(bus&&AC){var b=bus; b.gain.setTargetAtTime(0.0001,AC.currentTime,0.4); setTimeout(function(){try{b.disconnect()}catch(e){}},1500);} }
+  };
+})();
+["pointerdown","keydown"].forEach(function(ev){addEventListener(ev,function(){ if(!muted) setTimeout(music.start,0); },{once:true,capture:true})});
 
 
 /* 1. Notes everywhere: drag the bubbles around */
@@ -80,12 +126,14 @@ if(tl){
 }
 
 /* 3. Reveal on scroll + count-up for the pay split */
-var els=document.querySelectorAll("section .wrap > h2, section .wrap > .kick, .panel, .dlc, .bar, .tl, .flow > *");
+var els=document.querySelectorAll("section .wrap > h2, section .wrap > .kick, .panel, .dlc, .bar, .tl, .flow > *, .phone, .browser, .step, .duo > *, section .wrap > p");
+els.forEach(function(e,i){ if(e.matches(".phone,.browser")) e.classList.add("rv-img"); var sib=e.parentNode?[].indexOf.call(e.parentNode.children,e):0; e.style.setProperty("--rd",(Math.min(sib,4)*0.09)+"s"); });
 els.forEach(function(e){e.classList.add("rv")});
 function count(el){
-  var b=el.querySelectorAll(".bar b"); b.forEach(function(x){
+  el.querySelectorAll(".bar > div").forEach(function(d,i){ var w=d.style.width; d.style.setProperty("--w",w); d.classList.add("grow"); d.style.setProperty("--gd",(i*0.35)+"s"); });
+  var b=el.querySelectorAll(".bar b"); b.forEach(function(x,bi){
     var to=parseInt(x.textContent,10); if(isNaN(to)||reduce)return; var t0=null;
-    function step(ts){t0=t0||ts; var p=Math.min(1,(ts-t0)/700); var v=Math.round(to*(1-Math.pow(1-p,3))); if(touched&&v!==x._v&&v%5===0)SFX.tick(); x._v=v; x.textContent=v+"%"; if(p<1)requestAnimationFrame(step); else if(touched&&to===50)SFX.ding();}
+    function step(ts){t0=t0||ts; var p=Math.max(0,Math.min(1,(ts-t0-bi*350)/900)); var v=Math.round(to*(1-Math.pow(1-p,3))); if(touched&&v!==x._v&&v%5===0)SFX.tick(); x._v=v; x.textContent=v+"%"; if(p<1)requestAnimationFrame(step); else if(touched&&to===50)SFX.ding();}
     requestAnimationFrame(step);
   });
 }

@@ -339,3 +339,17 @@ footer a{white-space:nowrap}
 .hero .in .line .ser{font-size:1.08em}
 @media (max-width:700px){.hero .in .line{font-size:clamp(15px,4.7vw,22px)}}
 .dlc,.browser{position:relative}
+
+/* motion, round 2 */
+.rv{transition-delay:var(--rd,0s)}
+.rv-img{opacity:0;transform:translateY(40px) scale(.94) rotate(-1.5deg);transition:opacity .8s ease var(--rd,0s),transform 1s cubic-bezier(.2,.7,.2,1) var(--rd,0s)}
+.rv-img.in{opacity:1;transform:none}
+.bar>div.grow{min-width:0;animation:barGrow 1.1s cubic-bezier(.2,.8,.2,1) var(--gd,0s) both}
+@keyframes barGrow{from{width:0;opacity:.3}to{width:var(--w);opacity:1}}
+.bar>div:last-child.grow{box-shadow:0 0 0 rgba(142,108,255,0);animation:barGrow 1.1s cubic-bezier(.2,.8,.2,1) var(--gd,0s) both,barGlow 2.4s ease 1.9s infinite}
+@keyframes barGlow{0%,100%{box-shadow:0 0 0 rgba(142,108,255,0)}50%{box-shadow:0 0 36px rgba(142,108,255,.45)}}
+.btn .arr.down{transform:translateY(-8px)}
+.btn:hover .arr.down{transform:translateY(0);animation:arrDrop 1s ease-in-out .25s infinite}
+@keyframes arrDrop{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (max-width:900px){.bar>div.grow{animation:none}}
+@media (prefers-reduced-motion:reduce){.rv-img{opacity:1;transform:none}.bar>div.grow{animation:none}}
