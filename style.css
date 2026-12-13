@@ -315,17 +315,27 @@ footer a{white-space:nowrap}
  .beams i:nth-child(6){--x:104%!important;--w:6px!important}
 }
 /* spotlight that follows the pointer (cards, panels) */
-.spot{position:relative;isolation:isolate}
-.spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;transition:opacity .3s;
+.spot{isolation:isolate}
+ .spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s;
  background:radial-gradient(420px circle at var(--px,50%) var(--py,50%),rgba(142,108,255,.18),transparent 60%)}
 .spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;opacity:0;transition:opacity .3s;
  background:radial-gradient(260px circle at var(--px,50%) var(--py,50%),rgba(142,108,255,.9),transparent 70%);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .spot:hover::before,.spot:hover::after{opacity:1}
-.spot > *{position:relative;z-index:1}
+
 /* tilt */
 .tilt{transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:perspective(1200px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));will-change:transform}
 /* split-text reveal */
 .sw{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(10px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),filter .6s;transition-delay:calc(var(--i)*35ms)}
 .in-view .sw{opacity:1;transform:none;filter:none}
 @media (prefers-reduced-motion:reduce){.beams i,.beams i::after{animation:none}.sw{opacity:1;transform:none;filter:none;transition:none}.mos{transform:none}}
+
+/* v9 · portrait tiles, no hero beams, one-line subtitle */
+.hero .beams{display:none}
+.mos .t,.mos .t:nth-child(3n),.mos .t:nth-child(4n){flex:none;height:auto;aspect-ratio:9/16;transform:none;border-radius:18px}
+.mos .t img{height:100%;transform:none}
+.mos{inset:-30% -10%}
+.hero .in .line{font-size:clamp(22px,2.5vw,38px);line-height:1.15;white-space:nowrap;margin:16px auto 22px;text-wrap:nowrap}
+.hero .in .line .ser{font-size:1.08em}
+@media (max-width:700px){.hero .in .line{font-size:clamp(15px,4.7vw,22px)}}
+.dlc,.browser{position:relative}
