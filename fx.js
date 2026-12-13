@@ -26,51 +26,52 @@ function lab(){pill.textContent=muted?"Music off":"Music on"; pill.setAttribute(
 lab(); pill.addEventListener("click",function(){muted=!muted; try{localStorage.setItem("dr-mute",muted?"1":"0")}catch(e){} lab(); if(!muted){SFX.ding(); music.start();} else music.stop();});
 document.body.appendChild(pill);
 
-/* 0b. Background music: a soft, wordless loop made live with Web Audio (no file to load).
-   Warm electric-piano chords, a round bass and a light brushed beat, ~84 BPM, kept quiet.
-   Browsers only allow sound after a touch, so it fades in on the visitor's first tap or key. */
+/* 0b. Background music: an original, upbeat late-80s hip-hop / house groove (our own, no samples),
+   made live with Web Audio, ~112 BPM: punchy kick, clap on 2 and 4, swung 16th hats, a funky
+   bass line and short synth stabs, with a riser every 8 bars. It tries to start as soon as the
+   page opens; browsers that block sound until a tap start it on the first tap, click, key or touch. */
 var music=(function(){
-  var on=false, bus=null, timer=null, step=0, next=0;
-  var BPM=84, S=60/BPM/2; // eighth notes
-  // Cmaj9 - Am9 - Fmaj9 - G6/9 (two bars each), voiced low and close
-  var CH=[[48,55,59,62,64],[45,52,55,59,60],[41,48,52,55,57],[43,50,52,57,59]];
+  var on=false, bus=null, timer=null, step=0, next=0, noise=null;
+  var BPM=112, S=60/BPM/4; // sixteenth notes
   function hz(m){return 440*Math.pow(2,(m-69)/12)}
-  function env(c,g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+d);}
-  function keys(c,m,t,dur,v){
-    var o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
-    o.type="sine";o2.type="triangle";o.frequency.value=hz(m);o2.frequency.value=hz(m)*2.001;
-    f.type="lowpass";f.frequency.value=1400;
-    var g2=c.createGain();g2.gain.value=0.18;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);g.connect(bus);
-    env(c,g,t,0.02,v,dur);o.start(t);o2.start(t);o.stop(t+dur+0.05);o2.stop(t+dur+0.05);
-  }
-  function bass(c,m,t,dur){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=hz(m-12);o.connect(g);g.connect(bus);env(c,g,t,0.01,0.5,dur);o.start(t);o.stop(t+dur+0.05);}
-  function kick(c,t){var o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+0.18);o.connect(g);g.connect(bus);env(c,g,t,0.004,0.55,0.25);o.start(t);o.stop(t+0.3);}
-  var noise=null;
-  function hat(c,t,v){if(!noise){noise=c.createBuffer(1,c.sampleRate*0.2,c.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-    var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type="highpass";f.frequency.value=7000;s.connect(f);f.connect(g);g.connect(bus);env(c,g,t,0.002,v,0.06);s.start(t);s.stop(t+0.1);}
-  function snare(c,t){if(!noise)hat(c,t,0.0001);var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type="bandpass";f.frequency.value=1800;s.connect(f);f.connect(g);g.connect(bus);env(c,g,t,0.003,0.18,0.18);s.start(t);s.stop(t+0.2);}
+  function env(g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+d);}
+  function nz(c){ if(!noise){noise=c.createBuffer(1,c.sampleRate*0.5,c.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;} return noise; }
+  function kick(c,t,v){var o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);o.connect(g);g.connect(bus);env(g,t,0.003,v||0.9,0.32);o.start(t);o.stop(t+0.35);}
+  function clap(c,t){[0,0.012,0.024].forEach(function(o,k){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nz(c);f.type="bandpass";f.frequency.value=1500;f.Q.value=0.8;s.connect(f);f.connect(g);g.connect(bus);env(g,t+o,0.002,k===2?0.45:0.25,k===2?0.22:0.03);s.start(t+o);s.stop(t+o+0.25);});}
+  function hat(c,t,v,open){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nz(c);f.type="highpass";f.frequency.value=8000;s.connect(f);f.connect(g);g.connect(bus);env(g,t,0.001,v,open?0.18:0.045);s.start(t);s.stop(t+0.2);}
+  function bass(c,m,t,dur){var o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type="sawtooth";o.frequency.value=hz(m);f.type="lowpass";f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(220,t+dur);o.connect(f);f.connect(g);g.connect(bus);env(g,t,0.005,0.42,dur);o.start(t);o.stop(t+dur+0.05);}
+  function stab(c,notes,t){notes.forEach(function(m){var o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type="square";o.frequency.value=hz(m);f.type="lowpass";f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(600,t+0.16);o.connect(f);f.connect(g);g.connect(bus);env(g,t,0.004,0.07,0.17);o.start(t);o.stop(t+0.2);});}
+  function riser(c,t,len){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nz(c);s.loop=true;f.type="bandpass";f.Q.value=3;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(6000,t+len);s.connect(f);f.connect(g);g.connect(bus);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+len);g.gain.exponentialRampToValueAtTime(0.0001,t+len+0.05);s.start(t);s.stop(t+len+0.1);}
+  // E minor funk: bars cycle Em7 - Em7 - A7 - Bm7 (one bar each)
+  var ROOT=[40,40,45,47], CH=[[64,67,71,74],[64,67,71,74],[64,67,69,73],[62,66,69,74]];
+  var BL=[[0,0],[3,0],[6,12],[8,0],[10,10],[11,12],[14,7]]; // [16th, semitones above root]
   function sched(){
     var c=AC; if(!c||!on)return;
-    while(next<c.currentTime+0.4){
-      var bar=Math.floor(step/8), ch=CH[Math.floor(bar/2)%4], pos=step%8, t=next;
-      if(pos===0&&bar%2===0) ch.forEach(function(m,i){keys(c,m,t+i*0.012,S*14,0.05)});
-      if(pos===3&&bar%2===1) ch.slice(2).forEach(function(m,i){keys(c,m+12,t+i*0.03,S*3,0.025)});
-      if(pos===0||pos===5) bass(c,ch[0],t,S*2.5);
-      if(pos===0||pos===5) kick(c,t);
-      if(pos===4) snare(c,t);
-      hat(c,t+(pos%2?S*0.12:0),pos%2?0.03:0.05); // a little swing
+    while(next<c.currentTime+0.25){
+      var t=next, pos=step%16, bar=Math.floor(step/16), r=ROOT[bar%4], sw=(pos%2)?S*0.16:0;
+      if(pos===0||pos===6||pos===10) kick(c,t, pos===0?0.95:0.75);
+      if(pos===4||pos===12) clap(c,t);
+      hat(c,t+sw, pos%4===2?0.09:0.04, pos===14&&bar%2===1);
+      BL.forEach(function(b){ if(b[0]===pos) bass(c,r+b[1],t+sw,S*1.6); });
+      if(pos===2||pos===7||(pos===11&&bar%2===0)) stab(c,CH[bar%4],t+sw);
+      if(bar%8===7&&pos===0) riser(c,t,S*16);
       step++; next+=S;
     }
   }
   return {
     start:function(){var c=ac(); if(!c||on)return; on=true;
-      bus=c.createGain(); var lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5200; bus.connect(lp); lp.connect(c.destination);
-      bus.gain.setValueAtTime(0.0001,c.currentTime); bus.gain.exponentialRampToValueAtTime(0.32,c.currentTime+3);
-      step=0; next=c.currentTime+0.1; timer=setInterval(sched,100); sched();},
-    stop:function(){ if(!on)return; on=false; clearInterval(timer); if(bus&&AC){var b=bus; b.gain.setTargetAtTime(0.0001,AC.currentTime,0.4); setTimeout(function(){try{b.disconnect()}catch(e){}},1500);} }
+      bus=c.createGain(); var comp=c.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4;
+      bus.connect(comp); comp.connect(c.destination);
+      bus.gain.setValueAtTime(0.0001,c.currentTime); bus.gain.exponentialRampToValueAtTime(0.34,c.currentTime+1.5);
+      step=0; next=c.currentTime+0.08; timer=setInterval(sched,60); sched();},
+    stop:function(){ if(!on)return; on=false; clearInterval(timer); if(bus&&AC){var b=bus; b.gain.setTargetAtTime(0.0001,AC.currentTime,0.25); setTimeout(function(){try{b.disconnect()}catch(e){}},1200);} },
+    playing:function(){return on && AC && AC.state==="running";}
   };
 })();
-["pointerdown","keydown"].forEach(function(ev){addEventListener(ev,function(){ if(!muted) setTimeout(music.start,0); },{once:true,capture:true})});
+// Start right away when the browser allows it; otherwise on the first tap / click / key / touch.
+function kick0(){ if(muted)return; music.start(); setTimeout(function(){ if(!music.playing()) pill.classList.add("nudge"); else pill.classList.remove("nudge"); },400); }
+kick0();
+["pointerdown","keydown","touchstart"].forEach(function(ev){addEventListener(ev,function(){ if(!muted){ if(AC&&AC.state==="suspended")AC.resume(); music.start(); pill.classList.remove("nudge"); } },{once:true,capture:true,passive:true})});
 
 
 /* 1. Notes everywhere: drag the bubbles around */

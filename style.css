@@ -226,7 +226,7 @@ img{height:auto}
 /* v6 · It takes two · responsive fixes */
 .hero .line{line-height:1.08}
 .hero .line .ser,.end p .ser{line-height:1;display:inline-block}
-.end .endsub{font:500 clamp(17px,1.6vw,22px)/1.4 var(--body);color:#C7C7CE;margin:-14px 0 32px;text-transform:none;letter-spacing:0}
+.end .endsub{font:500 clamp(17px,1.6vw,22px)/1.4 var(--body);color:#C7C7CE;margin:clamp(20px,2.4vw,32px) 0 clamp(28px,3vw,40px);text-transform:none;letter-spacing:0}
 footer a{white-space:nowrap}
 .phone .qrwrap,.phone .dlside .qrbox{display:none!important}
 @media (max-width:700px){
@@ -353,3 +353,7 @@ footer a{white-space:nowrap}
 @keyframes arrDrop{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @media (max-width:900px){.bar>div.grow{animation:none}}
 @media (prefers-reduced-motion:reduce){.rv-img{opacity:1;transform:none}.bar>div.grow{animation:none}}
+
+.sfxpill.nudge{color:#fff;border-color:rgba(142,108,255,.8);animation:pillPulse 1.4s ease-in-out infinite}
+.sfxpill.nudge::after{content:" · tap for sound"}
+@keyframes pillPulse{0%,100%{box-shadow:0 0 0 0 rgba(142,108,255,.5)}50%{box-shadow:0 0 0 8px rgba(142,108,255,0)}}
